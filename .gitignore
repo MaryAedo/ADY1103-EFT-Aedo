@@ -1,0 +1,11 @@
+# Claves y credenciales: nunca se suben al repositorio
+*.pem
+.env
+.aws/
+
+# Entornos, caches y archivos generados por la EFT
+venv/
+__pycache__/
+*.log
+*.csv
+*.out

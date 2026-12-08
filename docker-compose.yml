@@ -1,0 +1,54 @@
+# docker-compose.yml - Orquestacion del stack de observabilidad (Prometheus + Grafana)
+# Caso: Banco Fortis Latam (ADY1103 - Evaluacion Final Transversal)
+
+# Define los contenedores que conforman la solucion de monitoreo open source
+services:
+  # Servicio encargado de recolectar, almacenar y consultar series temporales (PromQL)
+  prometheus:
+    # Imagen oficial fijada en version 2.45.0 para garantizar estabilidad y reproducibilidad
+    image: prom/prometheus:v2.45.0
+    # Nombre explicito del contenedor para facilitar inspeccion y troubleshooting por CLI
+    container_name: prometheus
+    # Comparte la interfaz de red del host EC2 para alcanzar localhost:8000 (simulador) sin NAT adicional
+    network_mode: host
+    # Argumentos de arranque personalizados para el demonio de Prometheus
+    command:
+      # Ruta interna donde Prometheus leera su archivo de configuracion de targets y scraping
+      - --config.file=/etc/prometheus/prometheus.yml
+      # Directorio interno donde se persiste la base de datos de series temporales (TSDB)
+      - --storage.tsdb.path=/prometheus
+      # Politica de retencion: purga automaticamente metricas con mas de 15 dias para controlar disco
+      - --storage.tsdb.retention.time=15d
+    # Montaje de volumenes para configuracion y persistencia
+    volumes:
+      # Monta el archivo prometheus.yml local en modo solo lectura (:ro) dentro del contenedor
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      # Asocia el volumen persistente prometheus_data para no perder metricas al reiniciar el contenedor
+      - prometheus_data:/prometheus
+    # Politica de reinicio automatico ante fallos o reinicio del sistema operativo, salvo detencion manual
+    restart: unless-stopped
+
+  # Servicio de visualizacion ejecutiva/tecnica y motor de alertas visuales
+  grafana:
+    # Imagen oficial fijada en version 10.0.3 compatible con consultas PromQL y CloudWatch
+    image: grafana/grafana:10.0.3
+    # Nombre explicito del contenedor en Docker
+    container_name: grafana
+    # Usa la red del host EC2 exponiendo el puerto 3000 y accediendo directo a Prometheus en localhost:9090
+    network_mode: host
+    # Asegura que el contenedor de Prometheus inicie antes que Grafana
+    depends_on:
+      - prometheus
+    # Montaje de volumenes para conservar dashboards, usuarios y alertas configuradas
+    volumes:
+      # Persiste la base de datos interna SQLite y plugins de Grafana en un volumen administrado
+      - grafana_data:/var/lib/grafana
+    # Politica de alta disponibilidad local para reiniciar el servicio si ocurre un cierre inesperado
+    restart: unless-stopped
+
+# Declaracion de volumenes persistentes administrados por el motor Docker
+volumes:
+  # Volumen fisico para almacenamiento de series temporales de Prometheus
+  prometheus_data:
+  # Volumen fisico para almacenamiento de configuracion y tableros de Grafana
+  grafana_data:

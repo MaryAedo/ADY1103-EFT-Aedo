@@ -1,0 +1,27 @@
+# prometheus.yml - Configuracion de recoleccion de telemetria (scraping) para Banco Fortis Latam
+# Define la frecuencia global de muestreo y los endpoints (targets) monitoreados.
+
+# Parametros globales aplicados por defecto a todos los jobs de recoleccion
+global:
+  # Intervalo cada 15 segundos para consultar los endpoints /metrics (permite ventanas rate[5m] estables)
+  scrape_interval: 15s
+  # Frecuencia cada 15 segundos para evaluar reglas de grabacion o alertas locales
+  evaluation_interval: 15s
+
+# Lista de trabajos (jobs) y origenes de datos que Prometheus debe recolectar
+scrape_configs:
+  # Job 1: Automonitoreo de salud y rendimiento del propio servidor Prometheus
+  - job_name: "prometheus"
+    # Configuracion estatica de instancias objetivo para este job
+    static_configs:
+      # Endpoint local de metricas internas de Prometheus expuesto en el puerto 9090
+      - targets: ["localhost:9090"]
+
+  # Job 2: Recoleccion de metricas de infraestructura de proceso y negocio del simulador EFT
+  - job_name: "simulador_negocio"
+    # Ruta HTTP donde la libreria prometheus_client expone las metricas instrumentadas
+    metrics_path: /metrics
+    # Configuracion estatica apuntando al proceso Python ejecutado en la misma instancia EC2
+    static_configs:
+      # Direccion local y puerto 8000 (no expuesto a Internet por seguridad) donde escucha el simulador
+      - targets: ["localhost:8000"]
