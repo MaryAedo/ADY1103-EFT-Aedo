@@ -55,7 +55,7 @@ Los objetivos de referencia son disponibilidad mensual `≥ 99 %`, errores HTTP 
 
 ![Arquitectura Integral](evidencias/Arqui_ET_Monitoreo.drawio.png)
 
-La API Python ejecutada en la instancia EC2 (`t3.small`, Ubuntu 24.04, `LabInstanceProfile`) de `us-east-1` expone métricas en `http://127.0.0.1:5000/metrics`. Prometheus (`v2.45.0` en `:9090`, `network_mode: host`, retención `15d`) las recolecta junto con sus propias métricas. La configuración de CloudWatch Agent en [file_amazon-cloudwatch-agent.json](file_amazon-cloudwatch-agent.json) especifica métricas de memoria/disco y el log `transactions.log` para el grupo `/sre-lab/transacciones`; su recepción efectiva no está acreditada por las capturas disponibles. Grafana (`10.0.3` en `:3000`) presenta los dashboards de infraestructura, negocio y costos/pérdidas. El código de la API/simulador y un inyector de costos no están incluidos en este repositorio; las capturas de costos son evidencia del dashboard del caso, no de una factura de AWS.
+La API Python ejecutada en la instancia EC2 (`t3.small`, Ubuntu 24.04, `LabInstanceProfile`) de `us-east-1` expone métricas en `http://127.0.0.1:5000/metrics`. Prometheus (`v2.45.0` en `:9090`, `network_mode: host`, retención `15d`) las recolecta junto con sus propias métricas. La configuración de CloudWatch Agent en [file_amazon-cloudwatch-agent.json](file_amazon-cloudwatch-agent.json) especifica métricas de memoria/disco y el log `transactions.log` para el grupo `/sre-lab/transacciones`; la [captura del dashboard de CloudWatch Logs](evidencias/trazabilidad/03_cloudwatch_dashboard_logs.png) muestra eventos en ese grupo. Grafana (`10.0.3` en `:3000`) presenta los dashboards de infraestructura, negocio y costos/pérdidas. El código de la API/simulador y un inyector de costos no están incluidos en este repositorio; las capturas de costos son evidencia del dashboard del caso, no de una factura de AWS.
 
 ### 6.1 Métricas de infraestructura
 
@@ -70,7 +70,7 @@ La API Python ejecutada en la instancia EC2 (`t3.small`, Ubuntu 24.04, `LabInsta
 
 ### 6.2 Instrumentación y logs
 
-La API ejecutada en EC2 registra transacciones como JSON en `transactions.log`; las capturas muestran campos como `timestamp`, `client_id`, `transaction_id`, `endpoint`, `business_data`, `status_code`, `message`, `latency_ms` y `stacktrace`. La ruta configurada para el CloudWatch Agent es `/home/ubuntu/curso-ady1103/transactions.log`; el destino es `/sre-lab/transacciones` con retención de 7 días. La carpeta actual solo contiene capturas de simulación/recuperación en terminal, no capturas de CloudWatch Logs ni de un filtro métrico; por eso no se declara ese filtro como implementado.
+La API ejecutada en EC2 registra transacciones como JSON en `transactions.log`; las capturas muestran campos como `timestamp`, `client_id`, `transaction_id`, `endpoint`, `business_data`, `status_code`, `message`, `latency_ms` y `stacktrace`. La ruta configurada para el CloudWatch Agent es `/home/ubuntu/curso-ady1103/transactions.log`; el destino es `/sre-lab/transacciones` con retención de 7 días. La [captura de CloudWatch Logs](evidencias/trazabilidad/03_cloudwatch_dashboard_logs.png) muestra eventos recibidos en ese grupo. No hay evidencia de un filtro métrico, por lo que no se declara implementado.
 
 **Tabla de claves de `file_amazon-cloudwatch-agent.json`:**
 
@@ -139,7 +139,7 @@ Ver detalle de decisiones y limitaciones en [justificacion-arquitectura.md](just
 
 ### Trazabilidad de la simulación
 
-Las evidencias actuales cubren la activación del incidente y su recuperación en terminal: [simulación SEV-1](evidencias/trazabilidad/01_simulacion_sev1_terminal.png) y [recuperación SEV-1](evidencias/trazabilidad/02_recuperacion_sev1_terminal.png). No hay capturas de los pasos intermedios de CloudWatch Logs o filtros métricos en `evidencias/trazabilidad/`.
+Las evidencias actuales cubren la activación y recuperación del incidente en terminal ([simulación SEV-1](evidencias/trazabilidad/01_simulacion_sev1_terminal.png), [recuperación SEV-1](evidencias/trazabilidad/02_recuperacion_sev1_terminal.png)) y la recepción de eventos en [CloudWatch Logs](evidencias/trazabilidad/03_cloudwatch_dashboard_logs.png). No hay captura de un filtro métrico en `evidencias/trazabilidad/`.
 
 ---
 
