@@ -10,13 +10,12 @@
 
 ## 1. Declaración de uso de IA
 
-- **Herramientas utilizadas:** Gemini (apoyo previo) y Copilot SDK en VS Code (revisión actual del repositorio).
-- **Propósito específico:** Apoyo en la revisión de la pauta y guía de la EFT, estructuración del informe técnico, comentarios línea por línea de configuraciones, diseño del diagrama en XML para `draw.io`, validación de cálculos, preparación del guion/estructura del video ejecutivo y revisión de archivos/evidencias del repositorio para alinear la documentación con la rúbrica sin inventar evidencias.
+- **Herramientas utilizadas:** Gemini (apoyo previo) y Copilot SDK en VS Code (revisión del repositorio).
+- **Propósito específico:** Revisión de la arquitectura y de la conexión de servicios del diagrama; apoyo puntual para revisar consultas de gráficas y dashboards; orientación sobre nombres y personalización de colores elegidos por mí; validación de cálculos y revisión de la documentación frente a la rúbrica, sin inventar evidencias. El diseño del diagrama, las conexiones, las consultas, los nombres y los colores de los dashboards fueron definidos por mí; utilicé la IA principalmente para revisar, validar y recibir apoyo en puntos específicos.
 - **Prompts y solicitudes de apoyo representativos:**
-  1. *"Ayúdame a estructurar el informe técnico y la justificación de arquitectura de la EFT para Banco Fortis Latam (rubro Banco) según la pauta y el post-mortem."*
-  2. *"Comenta línea por línea `docker-compose.yml` y `prometheus.yml` explicando la lógica técnica de cada parámetro y cómo documentar `file_amazon-cloudwatch-agent.json`."*
-  3. *"Genera el XML para `draw.io` de la arquitectura integral de observabilidad y FinOps y revisa los cálculos de SLA/SLO, umbrales y pérdidas del post-mortem."*
-  4. Revisión de los archivos y evidencias existentes del repositorio, ajuste del README y la justificación a la rúbrica EFT, y comprobación de que no se afirmen evidencias ausentes.
+  1. *"Revisa si está bien planteado mi diagrama de arquitectura y si conecté bien los servicios para el caso Banco Fortis Latam (rubro Banco)."*
+  2. *"Ayúdame a revisar/ajustar consultas para las gráficas y dashboards, y dame ideas de nombres y cómo personalizar los colores que elegí."*
+  3. *"Comenta línea por línea `docker-compose.yml` y `prometheus.yml` y revisa que el README y la justificación coincidan con la rúbrica y las evidencias reales."*
 
 ---
 
