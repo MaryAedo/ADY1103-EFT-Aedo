@@ -63,7 +63,7 @@ Estimación teórica de referencia en `us-east-1`, con precios públicos consult
 - **Pérdida del post-mortem (Banco):** **$90.440 USD por incidente** y **$271.320 USD/año** para 3 incidentes. La pérdida anual promedio equivale a `$271.320 ÷ 12 = $22.610 USD/mes`.
 - **Contraste:** costo anual teórico `C_obs × 12 = $216.77 USD/año`; frente a la pérdida promedio mensualizada de `$271.320 ÷ 12 = $22.610 USD/mes`, la relación `C_obs ÷ $22.610 = 0.0799 %`. El costo anual equivale a `0.0799 %` de `$271.320 USD/año`; el costo mensual es `0.0200 %` de `$90.440 USD` por incidente. Esta comparación no implica que la arquitectura evite por sí sola todas las pérdidas.
 - **Dimensiones y relación con el desempeño:** el dashboard de caso muestra indicadores de negocio y pérdida simulada; no se afirma que mida el gasto de AWS, dimensiones `UnblendedCost` ni una anomalía real de costos. Como hipótesis operativa, mayor latencia/errores pueden incrementar reintentos y consumo de recursos; esa correlación no está demostrada por las capturas actuales.
-- **Medida de optimización propuesta:** apagar/reducir recursos de cómputo en `Desarrollo` fuera del horario laboral (lunes a viernes 08:00–19:00 hora de Chile, donde el modelo aplica un factor `0.35` fuera de jornada) y ajustar retención/tamaño según uso real. No se afirma que esta automatización esté desplegada en el laboratorio.
+- **Medida de optimización propuesta:** evaluar el apagado o la reducción de recursos de cómputo en `Desarrollo` fuera del horario laboral y ajustar la retención/tamaño según uso medido. No se fijan horarios ni factores de ahorro sin datos que los respalden, y no se afirma que esta automatización esté desplegada en el laboratorio.
 
 ### Evidencias disponibles
 
