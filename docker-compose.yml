@@ -9,7 +9,7 @@ services:
     image: prom/prometheus:v2.45.0
     # Nombre explicito del contenedor para facilitar inspeccion y troubleshooting por CLI
     container_name: prometheus
-    # Comparte la interfaz de red del host EC2 para alcanzar localhost:8000 (simulador) sin NAT adicional
+    # Comparte la red del host EC2 para alcanzar el simulador en localhost:5000 sin NAT adicional
     network_mode: host
     # Argumentos de arranque personalizados para el demonio de Prometheus
     command:

@@ -3,7 +3,7 @@
 
 # Parametros globales aplicados por defecto a todos los jobs de recoleccion
 global:
-  # Intervalo cada 15 segundos para consultar los endpoints /metrics (permite ventanas rate[5m] estables)
+  # Intervalo cada 15 segundos para consultar los endpoints /metrics (permite ventanas rate[1m] estables)
   scrape_interval: 15s
   # Frecuencia cada 15 segundos para evaluar reglas de grabacion o alertas locales
   evaluation_interval: 15s
@@ -17,11 +17,11 @@ scrape_configs:
       # Endpoint local de metricas internas de Prometheus expuesto en el puerto 9090
       - targets: ["localhost:9090"]
 
-  # Job 2: Recoleccion de metricas de infraestructura de proceso y negocio del simulador EFT
-  - job_name: "simulador_negocio"
+  # Job 2: Recoleccion de metricas de infraestructura y negocio de la API Banco Fortis
+  - job_name: "banco_api"
     # Ruta HTTP donde la libreria prometheus_client expone las metricas instrumentadas
     metrics_path: /metrics
-    # Configuracion estatica apuntando al proceso Python ejecutado en la misma instancia EC2
+    # Configuracion estatica apuntando a la API Python ejecutada en la misma instancia EC2
     static_configs:
-      # Direccion local y puerto 8000 (no expuesto a Internet por seguridad) donde escucha el simulador
-      - targets: ["localhost:8000"]
+      # Direccion local y puerto 5000 donde la API expone sus metricas; no se publica a Internet
+      - targets: ["localhost:5000"]
