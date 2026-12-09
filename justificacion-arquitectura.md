@@ -1,7 +1,7 @@
 # Justificación de la arquitectura y costos
 
 **Nombre del estudiante:** Marysabel Aedo Moreno  
-**Empresa y rubro (EP1):** Banco Fortis Latam — Rubro: Banco (`--rubro 1`)
+**Empresa y rubro (EP1):** Banco Fortis Latam — Rubro: Banco (`--rubro 1`, `sector: "1"`)
 
 **Región de AWS:** `us-east-1`
 
@@ -21,7 +21,7 @@ En el incidente de Nivel 1 del post-mortem de referencia, la resolución DNS hac
 | Visualización técnica y de negocio | Grafana (`v10.0.3` en `:3000`) | 13 | Presenta dashboards de infraestructura, negocio y costos/pérdidas. Las capturas disponibles son PNG y no acreditan un dashboard Grafana conectado a CloudWatch ni reglas de alerta de Grafana. |
 | Logs de la aplicación | CloudWatch Agent (`file_amazon-cloudwatch-agent.json`) y CloudWatch Logs (`/sre-lab/transacciones`) | 6, 14 | La configuración apunta a `/home/ubuntu/curso-ady1103/transactions.log` y fija 7 días de retención. Las capturas muestran logs JSON del simulador, pero no una vista de CloudWatch Logs que confirme su recepción. |
 | Métrica personalizada desde logs | No verificada en el repositorio | 6, 7, 14 | No hay captura ni configuración que demuestre un filtro métrico de CloudWatch; no se afirma que `EventosIncidente` esté desplegada. |
-| Alarma y notificación | CloudWatch Alarm `Alarma-Critica-SEV1-Banco-Fortis` (`AWS/EC2`, `CPUUtilization`) y Amazon SNS (`alerta-sev1-banco-fortis`) | 7, 10 | El detalle de la alarma muestra `> 70` durante 5 minutos, pero el correo de SNS informa un umbral de `0.1`. La configuración activa debe verificarse para resolver esta discrepancia; no se afirma que la alarma evalúe la tasa de errores 5xx. |
+| Alarma y notificación | CloudWatch Alarm `Alarma-Critica-SEV1-Banco-Fortis` (`AWS/EC2`, `CPUUtilization`) y Amazon SNS (`alerta-sev1-banco-fortis`) | 7, 10 | El detalle de consola muestra `> 70` durante 5 minutos. El `0.1` del correo SNS fue el umbral temporal de una prueba controlada para gatillar y verificar la notificación; no corresponde al umbral de producción ni a una alerta de errores 5xx. |
 | Costos | Dashboard de costos/pérdidas con datos de negocio simulados; plantilla de estimación con precios públicos | 9, 15, 16 | Las capturas no muestran facturación AWS real ni serie `UnblendedCost`. En AWS Learner Lab, el rol `labrole` no permite Billing ni Cost Explorer; los costos del inyector, si se ejecuta fuera de este repositorio, son simulados. |
 | Atribución de gastos | Etiquetas de AWS (`Project=ADY1103-EFT`, `Rubro=Banco`, `Environment=Produccion`, `Owner=Marysabel-Aedo`) | 8 | La captura de etiquetas de EC2 muestra los tags en `us-east-1`; no acredita activación de etiquetas de asignación de costos en Billing. |
 | Control de presupuesto de costos | No verificado en el repositorio | 9, 16 | No hay evidencia de alarma presupuestaria ni de una alarma sobre `UnblendedCost`; el costo mensual queda como estimación teórica documentada en la sección 4. |
@@ -30,11 +30,13 @@ En el incidente de Nivel 1 del post-mortem de referencia, la resolución DNS hac
 
 ## 3. Umbrales de alerta
 
-| Indicador | SLO o SLA de la EP1 | Umbral elegido | Justificación | Dónde se alerta (Grafana / CloudWatch) |
+| Indicador | SLO o SLA de la EP1 | Umbral / objetivo | Justificación y evidencia | Dónde se alerta |
 |---|---|---|---|---|
-| CPU de EC2 | Disponibilidad mensual objetivo del 99 % | El detalle de consola muestra `CPUUtilization > 70` en 5 minutos; el email asociado informa `> 0.1` | La evidencia tiene umbrales incompatibles; confirmar la alarma activa antes de entregar. No equivale por sí sola a una alarma del SLO de 5xx. | CloudWatch Alarm `Alarma-Critica-SEV1-Banco-Fortis` → SNS |
-| Tasa de respuestas 5xx | SLO de referencia `≤ 1 %/min` | La consulta PromQL calcula el ratio; no hay umbral de alerta desplegado verificado | El dashboard permite observar la tasa contra el SLO de negocio, pero no hay evidencia de una regla de alerta de Grafana o CloudWatch basada en 5xx. | Dashboard Prometheus/Grafana; alarma no verificada |
-| Presupuesto mensual | Control OpEx | Plantilla `C_obs` en sección 4; umbral aún por completar | La estimación debe basarse en precios públicos y consumos/supuestos documentados. No hay serie `UnblendedCost` ni alarma de presupuesto acreditada. | Propuesta documentada; alarma no verificada |
+| Disponibilidad del servicio | SLA `≥ 99 %` mensual | Objetivo mensual; no hay métrica de disponibilidad/alarma directa verificada en las capturas | El presupuesto de error debe calcularse sobre el periodo mensual acordado; una alarma de CPU no representa por sí sola disponibilidad del servicio. | Objetivo documentado; alerta directa no verificada |
+| Tasa de respuestas 5xx | SLO `≤ 1 %` por minuto | La consulta PromQL calcula el ratio por ventana de 1 minuto; no hay umbral de alerta automático verificado | El dashboard permite comparar la tasa observada con el SLO. No se afirma que haya una regla de Grafana o CloudWatch para 5xx. | Dashboard Prometheus/Grafana; alarma no verificada |
+| Latencia p95 | SLO `≤ 1 s` | La consulta PromQL calcula p95 por endpoint; no hay umbral de alerta automático verificado | La latencia p95 medida se contrasta con 1 s como objetivo del caso; no hay evidencia de regla de alerta para este indicador. | Dashboard Prometheus/Grafana; alarma no verificada |
+| CPU de EC2 | Señal operacional complementaria a los SLO/SLA | `CPUUtilization > 70` durante 1 datapoint en 5 minutos, según detalle de consola | El correo que muestra `0.1` correspondió a una prueba controlada con umbral temporalmente bajo para gatillar la notificación; no es el umbral de producción ni un SLO del caso. | CloudWatch Alarm `Alarma-Critica-SEV1-Banco-Fortis` → SNS |
+| Presupuesto mensual | Control OpEx | `C_obs` en sección 4; no hay alarma presupuestaria verificada | Se estima con precios de lista públicos y supuestos; no hay serie `UnblendedCost` ni alarma de presupuesto acreditada. | Propuesta documentada; alarma no verificada |
 
 ---
 
@@ -42,23 +44,24 @@ En el incidente de Nivel 1 del post-mortem de referencia, la resolución DNS hac
 
 ### Plantilla de cálculo teórico mensual en `us-east-1`
 
-Completar con precios públicos vigentes en la región `us-east-1` y cantidades medidas o supuestos documentados. El cálculo es teórico y debe indicar si considera free tier, descuentos, créditos e impuestos.
+Estimación teórica de referencia en `us-east-1`, con precios públicos consultados el **08-12-2026** y supuestos explícitos para el volumen de logs y notificaciones. No representa facturación observada: el rol `labrole` de AWS Learner Lab no permite consultar Billing ni Cost Explorer.
 
 | Componente | Cantidad / supuesto mensual | Precio unitario público en `us-east-1` | Cálculo del subtotal mensual (USD) |
 |---|---:|---:|---:|
-| EC2 `t3.small` (Linux, On-Demand) | 730 horas | $______ / hora | 730 × precio = $______ |
-| EBS gp3 | 20 GiB-mes | $______ / GiB-mes | 20 × precio = $______ |
-| CloudWatch Logs: ingestión | ______ GiB/mes | $______ / GiB | GiB ingestados × precio = $______ |
-| CloudWatch Logs: almacenamiento (retención 7 días) | ______ GiB-mes | $______ / GiB-mes | GiB almacenados × precio = $______ |
-| CloudWatch métricas personalizadas | 2 métricas activas (`mem_used_percent`, `disk_used_percent` en `SRELab/EC2`) | $______ / métrica-mes | 2 × precio = $______ |
-| CloudWatch alarmas | 1 alarma estándar de CPU de EC2 | $______ / alarma-mes | 1 × precio = $______ |
-| Amazon SNS (notificaciones) | ______ notificaciones/mes | $______ / unidad o millón | Volumen × precio = $______ |
-| **Total mensual teórico (`C_obs`)** |  |  | **$______ USD/mes** |
+| EC2 `t3.small` (Linux, On-Demand) | 730 horas | $0.0209 / hora | 730 × $0.0209 = $15.257 |
+| EBS gp3 | 20 GiB-mes | $0.08 / GiB-mes | 20 × $0.08 = $1.60 |
+| CloudWatch Logs: ingestión | 1 GiB/mes (supuesto) | $0.50 / GiB | 1 × $0.50 = $0.50 |
+| CloudWatch Logs: almacenamiento (retención 7 días) | 0.233 GiB-mes (1 GiB × 7/30) | $0.03 / GiB-mes | 0.233 × $0.03 = $0.007 |
+| CloudWatch métricas personalizadas | 2 métricas activas (`mem_used_percent`, `disk_used_percent` en `SRELab/EC2`) | $0.30 / métrica-mes | 2 × $0.30 = $0.60 |
+| CloudWatch alarmas | 1 alarma estándar de CPU de EC2 | $0.10 / alarma-mes | 1 × $0.10 = $0.10 |
+| Amazon SNS (notificaciones) | 10 publicaciones y 10 entregas por email/mes (supuesto) | $0.50 / millón de solicitudes; $2 / 100,000 emails | (10 × $0.50 / 1,000,000) + (10 × $2 / 100,000) = $0.000205 |
+| **Total mensual teórico (`C_obs`)** |  |  | **$18.064205 ≈ $18.06 USD/mes** |
 
-- **Supuestos:** instancia EC2 `t3.small`, 20 GiB gp3, 730 horas al mes, CloudWatch Logs `/sre-lab/transacciones` con retención de 7 días, 2 métricas personalizadas de agente, 1 alarma estándar de CPU y notificaciones SNS. Completar la ingestión/almacenamiento de logs, cantidad de notificaciones, precios unitarios y fecha de consulta: ______.
-- **Limitación de facturación:** el rol `labrole` no permite acceder a Billing ni Cost Explorer; el total es una estimación teórica y no una factura real. Cualquier costo emitido por un inyector de telemetría es simulado y el inyector no está incluido en este repositorio.
+- **Fuentes públicas consultadas el 08-12-2026:** [EC2 T3 (Linux, us-east-1)](https://aws.amazon.com/ec2/instance-types/t3/), [EBS gp3](https://aws.amazon.com/ebs/pricing/), [CloudWatch](https://aws.amazon.com/cloudwatch/pricing/) y [SNS](https://aws.amazon.com/sns/pricing/). Precios de referencia: `t3.small` $0.0209/h; gp3 $0.08/GiB-mes; Logs $0.50/GiB ingerido y $0.03/GiB-mes almacenado; métrica personalizada $0.30/métrica-mes; alarma estándar $0.10/alarma-mes.
+- **Supuestos y alcance:** instancia EC2 `t3.small` por 730 h/mes, 20 GiB gp3, 1 GiB de logs ingeridos al mes, retención de 7 días en régimen estable (0.233 GiB-mes), 2 métricas activas, 1 alarma estándar y 10 publicaciones/entregas de SNS por email. El subtotal SNS incluye solicitudes API y entregas de email según tarifas públicas. Estimación bruta antes de free tier, créditos, descuentos e impuestos; excluye IPv4 pública, transferencia de datos, snapshots, uso adicional de CPU T3 Unlimited y costos de Grafana/Prometheus más allá de la instancia ya calculada.
+- **Limitación de facturación:** el rol `labrole` no permite acceder a Billing ni Cost Explorer; `C_obs` es una estimación teórica, no una factura real. Cualquier costo emitido por un inyector de telemetría es simulado y el inyector no está incluido en este repositorio.
 - **Pérdida del post-mortem (Banco):** **$90.440 USD por incidente** y **$271.320 USD/año** para 3 incidentes. La pérdida anual promedio equivale a `$271.320 ÷ 12 = $22.610 USD/mes`.
-- **Contraste:** costo anual teórico del stack = `C_obs × 12 = $______ USD/año`; relación entre costo mensual de observabilidad e impacto promedio = `C_obs ÷ $22.610 = ______`. Comparar ambos valores como análisis costo-beneficio; no afirmar que la arquitectura por sí sola evita la totalidad de las pérdidas.
+- **Contraste:** costo anual teórico `C_obs × 12 = $216.77 USD/año`; frente a la pérdida promedio mensualizada de `$271.320 ÷ 12 = $22.610 USD/mes`, la relación `C_obs ÷ $22.610 = 0.0799 %`. El costo anual equivale a `0.0799 %` de `$271.320 USD/año`; el costo mensual es `0.0200 %` de `$90.440 USD` por incidente. Esta comparación no implica que la arquitectura evite por sí sola todas las pérdidas.
 - **Dimensiones y relación con el desempeño:** el dashboard de caso muestra indicadores de negocio y pérdida simulada; no se afirma que mida el gasto de AWS, dimensiones `UnblendedCost` ni una anomalía real de costos. Como hipótesis operativa, mayor latencia/errores pueden incrementar reintentos y consumo de recursos; esa correlación no está demostrada por las capturas actuales.
 - **Medida de optimización propuesta:** apagar/reducir recursos de cómputo en `Desarrollo` fuera del horario laboral (lunes a viernes 08:00–19:00 hora de Chile, donde el modelo aplica un factor `0.35` fuera de jornada) y ajustar retención/tamaño según uso real. No se afirma que esta automatización esté desplegada en el laboratorio.
 

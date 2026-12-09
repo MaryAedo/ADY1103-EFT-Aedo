@@ -2,7 +2,7 @@
 
 **Estudiante:** Marysabel Aedo Moreno  
 **Asignatura:** Monitoreo y Observabilidad (`ADY1103`) — Evaluación Final Transversal (EFT)  
-**Empresa / Rubro:** Banco Fortis Latam (`--rubro 1` · `Banco`)
+**Empresa / Rubro:** Banco Fortis Latam (`--rubro 1` · `Banco` · `sector: "1"`)
 
 **Región de AWS:** `us-east-1`
 
@@ -10,12 +10,13 @@
 
 ## 1. Declaración de uso de IA
 
-- **Herramienta utilizada:** Gemini (asistente de IA).
-- **Propósito específico:** Apoyo en la revisión de la pauta y guía de la EFT, estructuración del informe técnico, comentarios línea por línea de configuraciones, diseño del diagrama en XML para `draw.io`, validación de cálculos y preparación del guion/estructura del video ejecutivo.
-- **Prompts utilizados:**
+- **Herramientas utilizadas:** Gemini (apoyo previo) y Copilot SDK en VS Code (revisión actual del repositorio).
+- **Propósito específico:** Apoyo en la revisión de la pauta y guía de la EFT, estructuración del informe técnico, comentarios línea por línea de configuraciones, diseño del diagrama en XML para `draw.io`, validación de cálculos, preparación del guion/estructura del video ejecutivo y revisión de archivos/evidencias del repositorio para alinear la documentación con la rúbrica sin inventar evidencias.
+- **Prompts y solicitudes de apoyo representativos:**
   1. *"Ayúdame a estructurar el informe técnico y la justificación de arquitectura de la EFT para Banco Fortis Latam (rubro Banco) según la pauta y el post-mortem."*
   2. *"Comenta línea por línea `docker-compose.yml` y `prometheus.yml` explicando la lógica técnica de cada parámetro y cómo documentar `file_amazon-cloudwatch-agent.json`."*
   3. *"Genera el XML para `draw.io` de la arquitectura integral de observabilidad y FinOps y revisa los cálculos de SLA/SLO, umbrales y pérdidas del post-mortem."*
+  4. Revisión de los archivos y evidencias existentes del repositorio, ajuste del README y la justificación a la rúbrica EFT, y comprobación de que no se afirmen evidencias ausentes.
 
 ---
 
@@ -35,6 +36,8 @@ Según los antecedentes del post-mortem y la simulación del caso EFT, el incide
   - **SLO de respuestas 5xx (≤ 1 % por minuto):** superado desde el minuto 3 al 13, alcanzando cerca del **35 %** de respuestas 5xx en el peak.
   - **SLO de latencia p95 (≤ 1 s):** superado; la mitad de las peticiones lentas se ubicó entre `2` y `5 s` en el peak.
 - **Impacto económico (rubro Banco):** **$90.440 USD** por incidente (`1.800` transacciones no completadas × `$45 USD` de ticket promedio = `$81.000 USD` + `$8.000 USD` en penalidades SLA + `6 horas × 4 personas × $60 USD/h` = `$1.440 USD` de recuperación), lo que equivale a **$271.320 USD/año** proyectando **3 incidentes anuales**.
+
+Los objetivos de referencia son disponibilidad mensual `≥ 99 %`, errores HTTP 5xx `≤ 1 %` en cada ventana de un minuto y latencia p95 `≤ 1 s`. Las consultas y dashboards permiten observar errores y latencia, pero no hay evidencia de reglas automáticas para esos SLO; la alarma CloudWatch verificada es de CPU y constituye una señal operacional distinta.
 
 ---
 
@@ -87,7 +90,7 @@ La API ejecutada en EC2 registra transacciones como JSON en `transactions.log`; 
 
 ### 6.3 Alarmas, notificaciones y umbrales
 
-- **Alarma mostrada en la consola:** `Alarma-Critica-SEV1-Banco-Fortis`, namespace `AWS/EC2`, métrica `CPUUtilization`, detalle de condición `> 70` durante 1 datapoint en 5 minutos (1 de 1). La captura del correo de SNS informa un umbral de `0.1`, por lo que existe una discrepancia entre las evidencias y debe verificarse la configuración activa antes de considerar el umbral confirmado. Las capturas muestran estados `Insufficient data` e `In alarm` en momentos distintos.
+- **Alarma CloudWatch:** `Alarma-Critica-SEV1-Banco-Fortis`, namespace `AWS/EC2`, métrica `CPUUtilization`, condición de consola `> 70` durante 1 datapoint en 5 minutos (1 de 1). El umbral `0.1` indicado en el correo SNS correspondió a una prueba controlada con un límite temporalmente bajo para gatillar y comprobar la notificación; no es el objetivo de producción ni sustituye los SLO del caso. Las capturas muestran estados `Insufficient data` e `In alarm` en momentos distintos.
 - **Notificación:** la alarma está asociada al tópico SNS `alerta-sev1-banco-fortis`; hay una captura del tópico/suscripción y otra del correo de notificación. La dirección del suscriptor se ocultó en la imagen por privacidad.
 - **SLO de negocio:** el tablero Prometheus permite observar la tasa de errores 5xx frente al objetivo de `≤ 1 %/min`; no hay en el repositorio una captura que demuestre una regla de alerta de Grafana ni una alarma CloudWatch basada en errores 5xx. No se declaran configuradas.
 
@@ -101,16 +104,18 @@ La API ejecutada en EC2 registra transacciones como JSON en `transactions.log`; 
 
 | Componente | Cantidad / supuesto mensual | Precio unitario público en `us-east-1` | Cálculo del subtotal mensual (USD) |
 |---|---:|---:|---:|
-| EC2 `t3.small` (Linux, On-Demand) | 730 horas | $______ / hora | 730 × precio = $______ |
-| EBS gp3 | 20 GiB-mes | $______ / GiB-mes | 20 × precio = $______ |
-| CloudWatch Logs: ingestión | ______ GiB/mes | $______ / GiB | GiB ingestados × precio = $______ |
-| CloudWatch Logs: almacenamiento (retención 7 días) | ______ GiB-mes | $______ / GiB-mes | GiB almacenados × precio = $______ |
-| CloudWatch métricas personalizadas | 2 métricas activas (`mem_used_percent`, `disk_used_percent` en `SRELab/EC2`) | $______ / métrica-mes | 2 × precio = $______ |
-| CloudWatch alarmas | 1 alarma estándar de CPU de EC2 | $______ / alarma-mes | 1 × precio = $______ |
-| Amazon SNS (notificaciones) | ______ notificaciones/mes | $______ / unidad o millón | Volumen × precio = $______ |
-| **Total mensual teórico (`C_obs`)** |  |  | **$______ USD/mes** |
+| EC2 `t3.small` (Linux, On-Demand) | 730 horas | $0.0209 / hora | 730 × $0.0209 = $15.257 |
+| EBS gp3 | 20 GiB-mes | $0.08 / GiB-mes | 20 × $0.08 = $1.60 |
+| CloudWatch Logs: ingestión | 1 GiB/mes (supuesto) | $0.50 / GiB | 1 × $0.50 = $0.50 |
+| CloudWatch Logs: almacenamiento (retención 7 días) | 0.233 GiB-mes (1 GiB × 7/30) | $0.03 / GiB-mes | 0.233 × $0.03 = $0.007 |
+| CloudWatch métricas personalizadas | 2 métricas activas (`mem_used_percent`, `disk_used_percent` en `SRELab/EC2`) | $0.30 / métrica-mes | 2 × $0.30 = $0.60 |
+| CloudWatch alarmas | 1 alarma estándar de CPU de EC2 | $0.10 / alarma-mes | 1 × $0.10 = $0.10 |
+| Amazon SNS (notificaciones) | 10 publicaciones y 10 entregas por email/mes (supuesto) | $0.50 / millón de solicitudes; $2 / 100,000 emails | (10 × $0.50 / 1,000,000) + (10 × $2 / 100,000) = $0.000205 |
+| **Total mensual teórico (`C_obs`)** |  |  | **$18.064205 ≈ $18.06 USD/mes** |
 
-- **Cálculo y contraste con el impacto:** Pérdida del post-mortem del rubro Banco: **$90.440 USD por incidente** y **$271.320 USD/año** para 3 incidentes. La pérdida promedio proyectada equivale a `$271.320 ÷ 12 = $22.610 USD/mes`; el costo anual estimado del stack es `C_obs × 12 = $______ USD/año`. Completar la razón `C_obs ÷ $22.610` y contrastarla con el impacto; esta comparación no implica que la arquitectura evite por sí sola todas las pérdidas.
+- **Fuentes públicas consultadas el 08-12-2026:** [EC2 T3 (Linux, us-east-1)](https://aws.amazon.com/ec2/instance-types/t3/), [EBS gp3](https://aws.amazon.com/ebs/pricing/), [CloudWatch](https://aws.amazon.com/cloudwatch/pricing/) y [SNS](https://aws.amazon.com/sns/pricing/). Precios de referencia: `t3.small` $0.0209/h; gp3 $0.08/GiB-mes; Logs $0.50/GiB ingerido y $0.03/GiB-mes almacenado; métrica personalizada $0.30/métrica-mes; alarma estándar $0.10/alarma-mes.
+- **Supuestos y alcance:** 730 h/mes de EC2 (`730 × $0.0209 = $15.257`), 20 GiB gp3 (`$1.60`), 1 GiB de logs ingeridos al mes, retención de 7 días en régimen estable (0.233 GiB-mes), 2 métricas activas, 1 alarma estándar y 10 publicaciones/entregas de SNS por email. El subtotal SNS incluye solicitudes API y entregas de email según tarifas públicas. Estimación bruta antes de free tier, créditos, descuentos e impuestos; excluye IPv4 pública, transferencia de datos, snapshots, uso adicional de CPU T3 Unlimited y costos de Grafana/Prometheus más allá de la instancia ya calculada.
+- **Cálculo y contraste con el impacto:** la pérdida del post-mortem Banco es **$90.440 USD por incidente** y **$271.320 USD/año** para 3 incidentes; el promedio anual mensualizado es `$271.320 ÷ 12 = $22.610 USD/mes`. El costo anual teórico es `C_obs × 12 = $216.77 USD/año`; `C_obs ÷ $22.610 = 0.0799 %` y `$216.77 ÷ $271.320 = 0.0799 %`. El costo mensual representa `0.0200 %` de una pérdida por incidente. La comparación no significa que la arquitectura evite por sí sola todas las pérdidas.
 - **Limitación de datos:** el rol `labrole` no permite acceder a Billing ni Cost Explorer; por ello, `C_obs` es una estimación teórica basada en precios públicos y supuestos. El inyector de costos no está incluido en el repositorio y cualquier dato producido por él es simulado, no facturación real.
 - **Optimización propuesta:** apagar/reducir recursos de cómputo en `Desarrollo` fuera del horario laboral y ajustar retención/tamaño según el uso. No se afirma que la automatización esté desplegada en el laboratorio.
 
@@ -127,9 +132,11 @@ La API ejecutada en EC2 registra transacciones como JSON en `transactions.log`; 
 
 Cada dashboard incluye al menos 3 paneles con visualizaciones variadas, títulos, ejes etiquetados, unidades y colores por umbral según el SLO (jerga técnica en Infraestructura; lenguaje ejecutivo en Negocio y Costos/Pérdidas).
 
-### 6.7 Justificación de la arquitectura
+### 6.7 Plan de mejora y correlación de señales
 
-Ver detalle completo en [justificacion-arquitectura.md](justificacion-arquitectura.md). Las evidencias permiten relacionar señales de aplicación (hilos activos, solicitudes, latencia y respuestas 5xx) con los dashboards del caso. No demuestran una correlación temporal con el costo AWS ni una serie `UnblendedCost`; el impacto del post-mortem es **$90.440 USD por incidente** y **$271.320 USD/año** para tres incidentes.
+El plan correlaciona temporalmente tres capas ante un SEV-1: (1) **infraestructura**, con CPU de EC2 y las métricas de memoria/disco configuradas en CloudWatch Agent; (2) **aplicación/negocio**, con hilos activos, solicitudes 5xx, latencia p95 y transacciones en Prometheus/Grafana; y (3) **costos**, comparando el costo teórico del stack con la exposición económica del incidente. Una degradación de infraestructura puede preceder al aumento de latencia/errores y a las transacciones fallidas; para el rubro Banco, el impacto de referencia es **$90.440 USD por incidente** y **$271.320 USD/año** para tres eventos. La correlación de costos AWS reales queda como mejora futura porque no hay acceso a Billing/Cost Explorer ni evidencia de serie `UnblendedCost`; los costos del dashboard son simulados.
+
+Ver detalle de decisiones y limitaciones en [justificacion-arquitectura.md](justificacion-arquitectura.md).
 
 ### Trazabilidad de la simulación
 
@@ -139,4 +146,4 @@ Las evidencias actuales cubren la activación del incidente y su recuperación e
 
 ## 7. Conclusiones
 
-Prometheus y Grafana aportan visibilidad de las métricas de aplicación y los dashboards del caso; CloudWatch Agent configura recolección de memoria/disco y logs, y CloudWatch Alarm con SNS aporta notificación de CPU elevada. Las evidencias disponibles no acreditan la recepción de logs en CloudWatch, reglas de alerta de Grafana ni métricas/alarmas de costos. Frente al impacto de **$90.440 USD** por incidente (**$271.320 USD/año** en tres incidentes), la plantilla de costos permite comparar el costo teórico del monitoreo con la pérdida, sin presentar estimaciones como cargos reales.
+La mejora combina monitoreo de infraestructura, aplicación y costos en una lectura temporal común: CPU/memoria/disco ayudan a detectar presión de recursos; errores 5xx, latencia p95 y transacciones indican el impacto de servicio; y la estimación FinOps permite poner el costo de observabilidad frente a la pérdida de **$90.440 USD por SEV-1** (**$271.320 USD/año** para tres incidentes). El objetivo del caso es SLA de disponibilidad mensual `≥ 99 %`, SLO de errores `≤ 1 %/min` y latencia p95 `≤ 1 s`. Las capturas actuales no prueban ingestión efectiva de logs, alertas automáticas para errores/latencia ni costo AWS real, por lo que la correlación económica permanece como análisis teórico, no como resultado medido.
